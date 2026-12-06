@@ -91,11 +91,14 @@ int main(
 	 "fsxfstools_output_initialize",
 	 fsxfs_test_tools_output_initialize )
 
-	/* TODO add tests for fsxfstools_output_copyright_fprint */
+	/* TODO add tests for fsxfstools_output_copyright_fprint
+	 */
 
-	/* TODO add tests for fsxfstools_output_version_fprint */
+	/* TODO add tests for fsxfstools_output_version_fprint
+	 */
 
-	/* TODO add tests for fsxfstools_output_version_detailed_fprint */
+	/* TODO add tests for fsxfstools_output_version_detailed_fprint
+	 */
 
 	return( EXIT_SUCCESS );
 

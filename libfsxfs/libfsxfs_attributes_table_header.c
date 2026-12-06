@@ -88,7 +88,12 @@ int libfsxfs_attributes_table_header_initialize(
 		 "%s: unable to clear attributes table header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *attributes_table_header );
+
+		*attributes_table_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

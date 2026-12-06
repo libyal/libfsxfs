@@ -617,16 +617,16 @@ int libfsxfs_debug_print_utf8_string_value(
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libuna_utf16_string_size_from_utf8_stream(
-		  byte_stream,
-		  byte_stream_size,
-		  &string_size,
-		  error );
+	          byte_stream,
+	          byte_stream_size,
+	          &string_size,
+	          error );
 #else
 	result = libuna_utf8_string_size_from_utf8_stream(
-		  byte_stream,
-		  byte_stream_size,
-		  &string_size,
-		  error );
+	          byte_stream,
+	          byte_stream_size,
+	          &string_size,
+	          error );
 #endif
 	if( result != 1 )
 	{
@@ -666,18 +666,18 @@ int libfsxfs_debug_print_utf8_string_value(
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libuna_utf16_string_copy_from_utf8_stream(
-		  (libuna_utf16_character_t *) string,
-		  string_size,
-		  byte_stream,
-		  byte_stream_size,
-		  error );
+	          (libuna_utf16_character_t *) string,
+	          string_size,
+	          byte_stream,
+	          byte_stream_size,
+	          error );
 #else
 	result = libuna_utf8_string_copy_from_utf8_stream(
-		  (libuna_utf8_character_t *) string,
-		  string_size,
-		  byte_stream,
-		  byte_stream_size,
-		  error );
+	          (libuna_utf8_character_t *) string,
+	          string_size,
+	          byte_stream,
+	          byte_stream_size,
+	          error );
 #endif
 	if( result != 1 )
 	{

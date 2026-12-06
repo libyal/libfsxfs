@@ -88,7 +88,12 @@ int libfsxfs_inode_btree_record_initialize(
 		 "%s: unable to clear inode B+ tree record.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *inode_btree_record );
+
+		*inode_btree_record = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

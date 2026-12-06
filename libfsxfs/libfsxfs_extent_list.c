@@ -140,7 +140,7 @@ int libfsxfs_extent_list_read_data(
 			 last_extent->physical_block_number );
 
 			libcnotify_printf(
-			 "%s: number of blocks\t\t\t: %" PRIu64 "\n",
+			 "%s: number of blocks\t\t\t: %" PRIu32 "\n",
 			 function,
 			 last_extent->number_of_blocks );
 

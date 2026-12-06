@@ -24,8 +24,8 @@
 #include <memory.h>
 #include <types.h>
 
-#include "libfsxfs_debug.h"
 #include "libfsxfs_attributes_leaf_block_header.h"
+#include "libfsxfs_debug.h"
 #include "libfsxfs_io_handle.h"
 #include "libfsxfs_libcerror.h"
 #include "libfsxfs_libcnotify.h"
@@ -91,7 +91,12 @@ int libfsxfs_attributes_leaf_block_header_initialize(
 		 "%s: unable to clear attributes leaf block header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *attributes_leaf_block_header );
+
+		*attributes_leaf_block_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

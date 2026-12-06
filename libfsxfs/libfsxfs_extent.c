@@ -88,7 +88,12 @@ int libfsxfs_extent_initialize(
 		 "%s: unable to clear extent.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *extent );
+
+		*extent = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

@@ -1390,7 +1390,7 @@ PyObject *pyfsxfs_file_entry_get_device_number(
 		return( Py_None );
 	}
 	tuple_object = PyTuple_New(
-                        2 );
+	                2 );
 
 #if PY_MAJOR_VERSION >= 3
 	integer_object = PyLong_FromLong(
@@ -1510,10 +1510,10 @@ PyObject *pyfsxfs_file_entry_get_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libfsxfs_file_entry_get_utf8_name(
-		  pyfsxfs_file_entry->file_entry,
-		  name,
-		  name_size,
-		  &error );
+	          pyfsxfs_file_entry->file_entry,
+	          name,
+	          name_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -1535,9 +1535,9 @@ PyObject *pyfsxfs_file_entry_get_name(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) name,
-			 (Py_ssize_t) name_size - 1,
-			 NULL );
+	                 (char *) name,
+	                 (Py_ssize_t) name_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 name );
@@ -1623,10 +1623,10 @@ PyObject *pyfsxfs_file_entry_get_symbolic_link_target(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libfsxfs_file_entry_get_utf8_symbolic_link_target(
-		  pyfsxfs_file_entry->file_entry,
-		  target,
-		  target_size,
-		  &error );
+	          pyfsxfs_file_entry->file_entry,
+	          target,
+	          target_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -1648,9 +1648,9 @@ PyObject *pyfsxfs_file_entry_get_symbolic_link_target(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) target,
-			 (Py_ssize_t) target_size - 1,
-			 NULL );
+	                 (char *) target,
+	                 (Py_ssize_t) target_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 target );
@@ -1924,10 +1924,10 @@ PyObject *pyfsxfs_file_entry_has_extended_attribute_by_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libfsxfs_file_entry_has_extended_attribute_by_utf8_name(
-	           pyfsxfs_file_entry->file_entry,
-	           (uint8_t *) extended_attribute_name,
-	           extended_attribute_name_length,
-	           &error );
+	          pyfsxfs_file_entry->file_entry,
+	          (uint8_t *) extended_attribute_name,
+	          extended_attribute_name_length,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -1967,14 +1967,14 @@ PyObject *pyfsxfs_file_entry_get_extended_attribute_by_name(
            PyObject *arguments,
            PyObject *keywords )
 {
-	libcerror_error_t *error                           = NULL;
+	libcerror_error_t *error                          = NULL;
 	libfsxfs_extended_attribute_t *extended_attribute = NULL;
-	PyObject *extended_attribute_object                = NULL;
-	char *extended_attribute_name                      = NULL;
-	static char *keyword_list[]                        = { "extended_attribute_name", NULL };
-	static char *function                              = "pyfsxfs_file_entry_get_extended_attribute_by_name";
-	size_t extended_attribute_name_length              = 0;
-	int result                                         = 0;
+	PyObject *extended_attribute_object               = NULL;
+	char *extended_attribute_name                     = NULL;
+	static char *keyword_list[]                       = { "extended_attribute_name", NULL };
+	static char *function                             = "pyfsxfs_file_entry_get_extended_attribute_by_name";
+	size_t extended_attribute_name_length             = 0;
+	int result                                        = 0;
 
 	if( pyfsxfs_file_entry == NULL )
 	{
@@ -2000,11 +2000,11 @@ PyObject *pyfsxfs_file_entry_get_extended_attribute_by_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libfsxfs_file_entry_get_extended_attribute_by_utf8_name(
-	           pyfsxfs_file_entry->file_entry,
-	           (uint8_t *) extended_attribute_name,
-	           extended_attribute_name_length,
-	           &extended_attribute,
-	           &error );
+	          pyfsxfs_file_entry->file_entry,
+	          (uint8_t *) extended_attribute_name,
+	          extended_attribute_name_length,
+	          &extended_attribute,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -3078,7 +3078,7 @@ PyObject *pyfsxfs_file_entry_get_extent_by_index(
 		goto on_error;
 	}
 	tuple_object = PyTuple_New(
-                        3 );
+	                3 );
 
 	integer_object = pyfsxfs_integer_signed_new_from_64bit(
 	                  (int64_t) extent_offset );

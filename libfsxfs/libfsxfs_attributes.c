@@ -27,6 +27,8 @@
 #include "libfsxfs_attributes_leaf_block_header.h"
 #include "libfsxfs_attributes_table.h"
 #include "libfsxfs_block_data_handle.h"
+#include "libfsxfs_block_descriptor.h"
+#include "libfsxfs_block_tree.h"
 #include "libfsxfs_data_stream.h"
 #include "libfsxfs_debug.h"
 #include "libfsxfs_definitions.h"
@@ -50,6 +52,7 @@ int libfsxfs_attributes_read_branch_values(
      libfsxfs_io_handle_t *io_handle,
      libbfio_handle_t *file_io_handle,
      libfsxfs_inode_t *inode,
+     libfsxfs_block_tree_t *node_block_tree,
      const uint8_t *data,
      size_t data_size,
      libcdata_array_t *extended_attributes_array,
@@ -98,6 +101,18 @@ int libfsxfs_attributes_read_branch_values(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_VALUE_OUT_OF_BOUNDS,
 		 "%s: invalid data size value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
+	if( ( recursion_depth < 0 )
+	 || ( recursion_depth > LIBFSXFS_MAXIMUM_RECURSION_DEPTH ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid recursion depth value out of bounds.",
 		 function );
 
 		return( -1 );
@@ -235,6 +250,7 @@ int libfsxfs_attributes_read_branch_values(
 		     io_handle,
 		     file_io_handle,
 		     inode,
+		     node_block_tree,
 		     sub_block_number,
 		     extended_attributes_array,
 		     recursion_depth + 1,
@@ -731,6 +747,7 @@ int libfsxfs_attributes_read_from_block(
      libfsxfs_io_handle_t *io_handle,
      libbfio_handle_t *file_io_handle,
      libfsxfs_inode_t *inode,
+     libfsxfs_block_tree_t *node_block_tree,
      uint32_t block_number,
      libcdata_array_t *extended_attributes_array,
      int recursion_depth,
@@ -740,8 +757,11 @@ int libfsxfs_attributes_read_from_block(
 	libfsxfs_file_system_block_t *file_system_block = NULL;
 	static char *function                           = "libfsxfs_attributes_read_from_block";
 	off64_t block_offset                            = 0;
+	uint64_t absolute_block_number                  = 0;
+	uint64_t allocation_group_index                 = 0;
+	uint64_t maximum_block_number                   = 0;
+	uint64_t number_of_blocks                       = 0;
 	uint64_t relative_block_number                  = 0;
-	int allocation_group_index                      = 0;
 	int extent_index                                = 0;
 	int number_of_extents                           = 0;
 
@@ -752,6 +772,39 @@ int libfsxfs_attributes_read_from_block(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
 		 "%s: invalid IO handle.",
+		 function );
+
+		return( -1 );
+	}
+	if( io_handle->allocation_group_size == 0 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid IO handle - allocation group size value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
+	if( io_handle->block_size == 0 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid IO handle - block size value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
+	if( io_handle->number_of_relative_block_number_bits > 31 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid IO handle - number of relative block number bits value out of bounds.",
 		 function );
 
 		return( -1 );
@@ -782,8 +835,8 @@ int libfsxfs_attributes_read_from_block(
 
 		goto on_error;
 	}
-/* TODO optimize this lookup */
-
+	/* TODO optimize this lookup
+	 */
 	for( extent_index = 0;
 	     extent_index < number_of_extents;
 	     extent_index++ )
@@ -817,7 +870,7 @@ int libfsxfs_attributes_read_from_block(
 			goto on_error;
 		}
 		if( ( block_number >= extent->logical_block_number )
-		 && ( block_number < ( extent->logical_block_number + extent->number_of_blocks ) ) )
+		 && ( ( block_number - extent->logical_block_number ) < extent->number_of_blocks ) )
 		{
 			break;
 		}
@@ -834,8 +887,8 @@ int libfsxfs_attributes_read_from_block(
 
 		return( -1 );
 	}
-	allocation_group_index = (int) ( extent->physical_block_number >> io_handle->number_of_relative_block_number_bits );
-	relative_block_number  = extent->physical_block_number & ( ( 1 << io_handle->number_of_relative_block_number_bits ) - 1 );
+	allocation_group_index = extent->physical_block_number >> io_handle->number_of_relative_block_number_bits;
+	relative_block_number  = extent->physical_block_number & ( ( (uint64_t) 1 << io_handle->number_of_relative_block_number_bits ) - 1 );
 
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )
@@ -847,7 +900,7 @@ int libfsxfs_attributes_read_from_block(
 		 extent->physical_block_number );
 
 		libcnotify_printf(
-		 "%s: extent: %d allocation group index\t: %d\n",
+		 "%s: extent: %d allocation group index\t: %" PRIu64 "\n",
 		 function,
 		 extent_index,
 		 allocation_group_index );
@@ -863,9 +916,65 @@ int libfsxfs_attributes_read_from_block(
 	}
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
-	block_offset  = ( (off64_t) allocation_group_index * io_handle->allocation_group_size ) + relative_block_number;
-	block_offset += block_number - extent->logical_block_number;
-	block_offset *= io_handle->block_size;
+	maximum_block_number = (uint64_t) INT64_MAX / io_handle->block_size;
+
+	if( allocation_group_index > ( maximum_block_number / io_handle->allocation_group_size ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid allocation group index value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
+	absolute_block_number = allocation_group_index * io_handle->allocation_group_size;
+
+	if( relative_block_number > ( maximum_block_number - absolute_block_number ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid relative block number value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
+	absolute_block_number += relative_block_number;
+
+	number_of_blocks = block_number - extent->logical_block_number;
+
+	if( number_of_blocks > ( maximum_block_number - absolute_block_number ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid number of blocks value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
+	block_offset = (off64_t) ( ( absolute_block_number + number_of_blocks ) * io_handle->block_size );
+
+	if( libfsxfs_block_tree_check_if_block_first_read(
+	     node_block_tree,
+	     (uint64_t) block_number,
+	     block_offset,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GENERIC,
+		 "%s: unable to check if first read of block number: %" PRIu32 ".",
+		 function,
+		 block_number );
+
+		goto on_error;
+	}
 
 	if( libfsxfs_file_system_block_initialize(
 	     &file_system_block,
@@ -926,6 +1035,7 @@ int libfsxfs_attributes_read_from_block(
 		     io_handle,
 		     file_io_handle,
 		     inode,
+		     node_block_tree,
 		     file_system_block->data,
 		     file_system_block->data_size,
 		     extended_attributes_array,
@@ -995,6 +1105,7 @@ int libfsxfs_attributes_read_from_inode(
      libcerror_error_t **error )
 {
 	libfsxfs_attributes_table_t *attributes_table = NULL;
+	libfsxfs_block_tree_t *node_block_tree        = NULL;
 	static char *function                         = "libfsxfs_attributes_read_from_inode";
 
 	if( io_handle == NULL )
@@ -1096,10 +1207,26 @@ int libfsxfs_attributes_read_from_inode(
 	}
 	else if( inode->attributes_extents_array != NULL )
 	{
+		if( libfsxfs_block_tree_initialize(
+		     &node_block_tree,
+		     io_handle->volume_size,
+		     io_handle->block_size,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+			 "%s: unable to create node block tree.",
+			 function );
+
+			goto on_error;
+		}
 		if( libfsxfs_attributes_read_from_block(
 		     io_handle,
 		     file_io_handle,
 		     inode,
+		     node_block_tree,
 		     0,
 		     extended_attributes_array,
 		     0,
@@ -1114,10 +1241,31 @@ int libfsxfs_attributes_read_from_inode(
 
 			goto on_error;
 		}
+		if( libfsxfs_block_tree_free(
+		     &node_block_tree,
+		     (int (*)(intptr_t **, libcerror_error_t **)) &libfsxfs_block_descriptor_free,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+			 "%s: unable to free node block tree.",
+			 function );
+
+			goto on_error;
+		}
 	}
 	return( 1 );
 
 on_error:
+	if( node_block_tree != NULL )
+	{
+		libfsxfs_block_tree_free(
+		 &node_block_tree,
+		 (int (*)(intptr_t **, libcerror_error_t **)) &libfsxfs_block_descriptor_free,
+		 NULL );
+	}
 	if( attributes_table != NULL )
 	{
 		libfsxfs_attributes_table_free(
@@ -1141,11 +1289,13 @@ int libfsxfs_attributes_get_value_data_stream(
 	libfdata_stream_t *safe_data_stream = NULL;
 	libfsxfs_extent_t *extent           = NULL;
 	static char *function               = "libfsxfs_attributes_get_value_data_stream";
-	size64_t data_segment_size          = 0;
 	off64_t data_segment_offset         = 0;
+	size64_t data_segment_size          = 0;
+	uint64_t absolute_block_number      = 0;
+	uint64_t allocation_group_index     = 0;
+	uint64_t maximum_block_number       = 0;
 	uint64_t relative_block_number      = 0;
 	uint32_t remaining_value_data_size  = 0;
-	int allocation_group_index          = 0;
 	int extent_index                    = 0;
 	int number_of_extents               = 0;
 	int segment_index                   = 0;
@@ -1203,6 +1353,39 @@ int libfsxfs_attributes_get_value_data_stream(
 	}
 	else
 	{
+		if( io_handle->allocation_group_size == 0 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid IO handle - allocation group size value out of bounds.",
+			 function );
+
+			return( -1 );
+		}
+		if( io_handle->block_size == 0 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid IO handle - block size value out of bounds.",
+			 function );
+
+			return( -1 );
+		}
+		if( io_handle->number_of_relative_block_number_bits > 31 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid IO handle - number of relative block number bits value out of bounds.",
+			 function );
+
+			return( -1 );
+		}
 		if( libfsxfs_inode_get_number_of_attributes_extents(
 		     inode,
 		     &number_of_extents,
@@ -1250,7 +1433,7 @@ int libfsxfs_attributes_get_value_data_stream(
 				goto on_error;
 			}
 			if( ( attribute_values->value_data_block_number >= extent->logical_block_number )
-			 && ( attribute_values->value_data_block_number < ( extent->logical_block_number + extent->number_of_blocks ) ) )
+			 && ( ( attribute_values->value_data_block_number - extent->logical_block_number ) < extent->number_of_blocks ) )
 			{
 				break;
 			}
@@ -1267,7 +1450,8 @@ int libfsxfs_attributes_get_value_data_stream(
 
 			return( -1 );
 		}
-/* TODO add v5 remote value data block header support */
+		/* TODO add v5 remote value data block header support
+		 */
 		if( io_handle->format_version == 5 )
 		{
 			libcerror_error_set(
@@ -1300,6 +1484,7 @@ int libfsxfs_attributes_get_value_data_stream(
 
 			goto on_error;
 		}
+		maximum_block_number      = (uint64_t) INT64_MAX / io_handle->block_size;
 		remaining_value_data_size = attribute_values->value_data_size;
 
 		while( remaining_value_data_size > 0 )
@@ -1316,14 +1501,14 @@ int libfsxfs_attributes_get_value_data_stream(
 
 				goto on_error;
 			}
-			allocation_group_index = (int) ( extent->physical_block_number >> io_handle->number_of_relative_block_number_bits );
-			relative_block_number  = extent->physical_block_number & ( ( 1 << io_handle->number_of_relative_block_number_bits ) - 1 );
+			allocation_group_index = extent->physical_block_number >> io_handle->number_of_relative_block_number_bits;
+			relative_block_number  = extent->physical_block_number & ( ( (uint64_t) 1 << io_handle->number_of_relative_block_number_bits ) - 1 );
 
 #if defined( HAVE_DEBUG_OUTPUT )
 			if( libcnotify_verbose != 0 )
 			{
 				libcnotify_printf(
-				 "%s: extent: %d allocation group index\t: %d\n",
+				 "%s: extent: %d allocation group index\t: %" PRIu64 "\n",
 				 function,
 				 extent_index,
 				 allocation_group_index );
@@ -1339,8 +1524,48 @@ int libfsxfs_attributes_get_value_data_stream(
 			}
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
-			data_segment_offset = ( ( (off64_t) allocation_group_index * io_handle->allocation_group_size ) + relative_block_number ) * io_handle->block_size;
-			data_segment_size   = (size64_t) extent->number_of_blocks * io_handle->block_size;
+			if( allocation_group_index > ( maximum_block_number / io_handle->allocation_group_size ) )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+				 "%s: invalid extent: %d - allocation group index value out of bounds.",
+				 function,
+				 extent_index );
+
+				goto on_error;
+			}
+			absolute_block_number = allocation_group_index * io_handle->allocation_group_size;
+
+			if( relative_block_number > ( maximum_block_number - absolute_block_number ) )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+				 "%s: invalid extent: %d - relative block number value out of bounds.",
+				 function,
+				 extent_index );
+
+				goto on_error;
+			}
+			data_segment_offset = (off64_t) ( ( absolute_block_number + relative_block_number ) * io_handle->block_size );
+
+			if( ( extent->number_of_blocks == 0 )
+			 || ( extent->number_of_blocks > maximum_block_number ) )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+				 "%s: invalid extent: %d - number of blocks value out of bounds.",
+				 function,
+				 extent_index );
+
+				goto on_error;
+			}
+			data_segment_size = (size64_t) extent->number_of_blocks * io_handle->block_size;
 
 			if( data_segment_size > remaining_value_data_size )
 			{
@@ -1365,10 +1590,12 @@ int libfsxfs_attributes_get_value_data_stream(
 
 				goto on_error;
 			}
-			remaining_value_data_size -= data_segment_size;
+			remaining_value_data_size -= (uint32_t) data_segment_size;
 
 			if( remaining_value_data_size > 0 )
 			{
+				extent_index++;
+
 				if( libfsxfs_inode_get_attributes_extent_by_index(
 				     inode,
 				     extent_index,

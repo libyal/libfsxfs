@@ -93,7 +93,12 @@ int libfsxfs_directory_table_initialize(
 		 "%s: unable to clear directory table.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *directory_table );
+
+		*directory_table = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

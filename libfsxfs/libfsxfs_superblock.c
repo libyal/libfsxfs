@@ -94,7 +94,12 @@ int libfsxfs_superblock_initialize(
 		 "%s: unable to clear superblock.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *superblock );
+
+		*superblock = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -454,7 +459,8 @@ int libfsxfs_superblock_read_data(
 		 function,
 		 number_of_inodes_per_block );
 
-/* TODO print as string */
+		/* TODO print as string
+		 */
 		libcnotify_printf(
 		 "%s: volume label:\n",
 		 function );
@@ -467,37 +473,37 @@ int libfsxfs_superblock_read_data(
 		 "%s: block size (log2)\t\t\t: %" PRIu8 " (%" PRIu64 ")\n",
 		 function,
 		 ( (fsxfs_superblock_t *) data )->block_size_log2,
-		 (uint64_t) 1UL << ( (fsxfs_superblock_t *) data )->block_size_log2 );
+		 ( ( (fsxfs_superblock_t *) data )->block_size_log2 < 64 ) ? ( (uint64_t) 1 << ( (fsxfs_superblock_t *) data )->block_size_log2 ) : (uint64_t) 0 );
 
 		libcnotify_printf(
 		 "%s: sector size (log2)\t\t\t: %" PRIu8 " (%" PRIu64 ")\n",
 		 function,
 		 ( (fsxfs_superblock_t *) data )->sector_size_log2,
-		 (uint64_t) 1UL << ( (fsxfs_superblock_t *) data )->sector_size_log2 );
+		 ( ( (fsxfs_superblock_t *) data )->sector_size_log2 < 64 ) ? ( (uint64_t) 1 << ( (fsxfs_superblock_t *) data )->sector_size_log2 ) : (uint64_t) 0 );
 
 		libcnotify_printf(
 		 "%s: inode size (log2)\t\t\t: %" PRIu8 " (%" PRIu64 ")\n",
 		 function,
 		 ( (fsxfs_superblock_t *) data )->inode_size_log2,
-		 (uint64_t) 1UL << ( (fsxfs_superblock_t *) data )->inode_size_log2 );
+		 ( ( (fsxfs_superblock_t *) data )->inode_size_log2 < 64 ) ? ( (uint64_t) 1 << ( (fsxfs_superblock_t *) data )->inode_size_log2 ) : (uint64_t) 0 );
 
 		libcnotify_printf(
 		 "%s: number of inodes per block (log2)\t: %" PRIu8 " (%" PRIu64 ")\n",
 		 function,
 		 ( (fsxfs_superblock_t *) data )->number_of_inodes_per_block_log2,
-		 (uint64_t) 1UL << ( (fsxfs_superblock_t *) data )->number_of_inodes_per_block_log2 );
+		 ( ( (fsxfs_superblock_t *) data )->number_of_inodes_per_block_log2 < 64 ) ? ( (uint64_t) 1 << ( (fsxfs_superblock_t *) data )->number_of_inodes_per_block_log2 ) : (uint64_t) 0 );
 
 		libcnotify_printf(
 		 "%s: allocation group size (log2)\t\t: %" PRIu8 " (%" PRIu64 ")\n",
 		 function,
 		 ( (fsxfs_superblock_t *) data )->allocation_group_size_log2,
-		 (uint64_t) 1UL << ( (fsxfs_superblock_t *) data )->allocation_group_size_log2 );
+		 ( ( (fsxfs_superblock_t *) data )->allocation_group_size_log2 < 64 ) ? ( (uint64_t) 1 << ( (fsxfs_superblock_t *) data )->allocation_group_size_log2 ) : (uint64_t) 0 );
 
 		libcnotify_printf(
 		 "%s: number of real-time extents (log2)\t: %" PRIu8 " (%" PRIu64 ")\n",
 		 function,
 		 ( (fsxfs_superblock_t *) data )->number_of_realtime_extents_log2,
-		 (uint64_t) 1UL << ( (fsxfs_superblock_t *) data )->number_of_realtime_extents_log2 );
+		 ( ( (fsxfs_superblock_t *) data )->number_of_realtime_extents_log2 < 64 ) ? ( (uint64_t) 1 << ( (fsxfs_superblock_t *) data )->number_of_realtime_extents_log2 ) : (uint64_t) 0 );
 
 		libcnotify_printf(
 		 "%s: creation flag\t\t\t\t: %" PRIu8 "\n",
@@ -603,13 +609,13 @@ int libfsxfs_superblock_read_data(
 		 "%s: directory block size (log2)\t\t: %" PRIu8 " (%" PRIu64 ")\n",
 		 function,
 		 ( (fsxfs_superblock_t *) data )->directory_block_size_log2,
-		 (uint64_t) 1UL << ( (fsxfs_superblock_t *) data )->directory_block_size_log2 );
+		 ( ( (fsxfs_superblock_t *) data )->directory_block_size_log2 < 64 ) ? ( (uint64_t) 1 << ( (fsxfs_superblock_t *) data )->directory_block_size_log2 ) : (uint64_t) 0 );
 
 		libcnotify_printf(
 		 "%s: journal device sector size (log2)\t: %" PRIu8 " (%" PRIu64 ")\n",
 		 function,
 		 ( (fsxfs_superblock_t *) data )->journal_device_sector_size_log2,
-		 (uint64_t) 1UL << ( (fsxfs_superblock_t *) data )->journal_device_sector_size_log2 );
+		 ( ( (fsxfs_superblock_t *) data )->journal_device_sector_size_log2 < 64 ) ? ( (uint64_t) 1 << ( (fsxfs_superblock_t *) data )->journal_device_sector_size_log2 ) : (uint64_t) 0 );
 
 		byte_stream_copy_to_uint16_big_endian(
 		 ( (fsxfs_superblock_t *) data )->journal_device_sector_size,
@@ -702,7 +708,8 @@ int libfsxfs_superblock_read_data(
 
 		return( -1 );
 	}
-/* TODO check if block size a multitude of 2 */
+	/* TODO check if block size a multitude of 2
+	 */
 	if( ( superblock->block_size < 512 )
 	 || ( superblock->block_size > 65536 ) )
 	{
@@ -733,7 +740,8 @@ int libfsxfs_superblock_read_data(
 
 		return( -1 );
 	}
-/* TODO check if inode size a multitude of 2 */
+	/* TODO check if inode size a multitude of 2
+	 */
 	if( ( superblock->inode_size < 256 )
 	 || ( superblock->inode_size > 2048 ) )
 	{
@@ -798,6 +806,19 @@ int libfsxfs_superblock_read_data(
 		return( -1 );
 	}
 	superblock->number_of_relative_block_number_bits = (uint8_t) ( (fsxfs_superblock_t *) data )->allocation_group_size_log2;
+
+	if( ( ( (uint64_t) 1 << superblock->number_of_relative_block_number_bits ) < (uint64_t) superblock->allocation_group_size )
+	 || ( ( (uint64_t) 1 << ( superblock->number_of_relative_block_number_bits - 1 ) ) >= (uint64_t) superblock->allocation_group_size ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
+		 "%s: mismatch between allocation group size and log2 values.",
+		 function );
+
+		return( -1 );
+	}
 
 	if( ( ( (fsxfs_superblock_t *) data )->number_of_inodes_per_block_log2 == 0 )
 	 || ( ( (fsxfs_superblock_t *) data )->number_of_inodes_per_block_log2 > ( 32 - superblock->number_of_relative_block_number_bits ) ) )
@@ -865,7 +886,8 @@ int libfsxfs_superblock_read_data(
 		 ( (fsxfs_superblock_v5_t *) data )->journal_incompatible_features_flags,
 		 superblock->journal_incompatible_features_flags );
 
-/* TODO read version 5 additional values */
+		/* TODO read version 5 additional values
+		 */
 
 #if defined( HAVE_DEBUG_OUTPUT )
 		if( libcnotify_verbose != 0 )

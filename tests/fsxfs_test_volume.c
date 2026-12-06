@@ -1284,9 +1284,9 @@ int fsxfs_test_volume_get_format_version(
 	 &error );
 
 	result = libfsxfs_volume_get_format_version(
-		  volume,
-		  NULL,
-		  &error );
+	          volume,
+	          NULL,
+	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1366,12 +1366,12 @@ int fsxfs_test_volume_get_features_flags(
 	 &error );
 
 	result = libfsxfs_volume_get_features_flags(
-		  volume,
-		  NULL,
+	          volume,
+	          NULL,
 	          &read_only_compatible_features_flags,
 	          &incompatible_features_flags,
 	          &journal_incompatible_features_flags,
-		  &error );
+	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1386,12 +1386,12 @@ int fsxfs_test_volume_get_features_flags(
 	 &error );
 
 	result = libfsxfs_volume_get_features_flags(
-		  volume,
+	          volume,
 	          &compatible_features_flags,
-		  NULL,
+	          NULL,
 	          &incompatible_features_flags,
 	          &journal_incompatible_features_flags,
-		  &error );
+	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1406,12 +1406,12 @@ int fsxfs_test_volume_get_features_flags(
 	 &error );
 
 	result = libfsxfs_volume_get_features_flags(
-		  volume,
+	          volume,
 	          &compatible_features_flags,
 	          &read_only_compatible_features_flags,
-		  NULL,
+	          NULL,
 	          &journal_incompatible_features_flags,
-		  &error );
+	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1426,12 +1426,12 @@ int fsxfs_test_volume_get_features_flags(
 	 &error );
 
 	result = libfsxfs_volume_get_features_flags(
-		  volume,
+	          volume,
 	          &compatible_features_flags,
 	          &read_only_compatible_features_flags,
 	          &incompatible_features_flags,
-		  NULL,
-		  &error );
+	          NULL,
+	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1502,9 +1502,9 @@ int fsxfs_test_volume_get_utf8_label_size(
 	 &error );
 
 	result = libfsxfs_volume_get_utf8_label_size(
-		  volume,
-		  NULL,
-		  &error );
+	          volume,
+	          NULL,
+	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1578,10 +1578,10 @@ int fsxfs_test_volume_get_utf8_label(
 	 &error );
 
 	result = libfsxfs_volume_get_utf8_label(
-		  volume,
-		  NULL,
-		  512,
-		  &error );
+	          volume,
+	          NULL,
+	          512,
+	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1596,10 +1596,10 @@ int fsxfs_test_volume_get_utf8_label(
 	 &error );
 
 	result = libfsxfs_volume_get_utf8_label(
-		  volume,
-		  utf8_label,
-		  0,
-		  &error );
+	          volume,
+	          utf8_label,
+	          0,
+	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1614,10 +1614,10 @@ int fsxfs_test_volume_get_utf8_label(
 	 &error );
 
 	result = libfsxfs_volume_get_utf8_label(
-		  volume,
-		  utf8_label,
-		  (size_t) SSIZE_MAX + 1,
-		  &error );
+	          volume,
+	          utf8_label,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1688,9 +1688,9 @@ int fsxfs_test_volume_get_utf16_label_size(
 	 &error );
 
 	result = libfsxfs_volume_get_utf16_label_size(
-		  volume,
-		  NULL,
-		  &error );
+	          volume,
+	          NULL,
+	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1764,10 +1764,10 @@ int fsxfs_test_volume_get_utf16_label(
 	 &error );
 
 	result = libfsxfs_volume_get_utf16_label(
-		  volume,
-		  NULL,
-		  512,
-		  &error );
+	          volume,
+	          NULL,
+	          512,
+	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1782,10 +1782,10 @@ int fsxfs_test_volume_get_utf16_label(
 	 &error );
 
 	result = libfsxfs_volume_get_utf16_label(
-		  volume,
-		  utf16_label,
-		  0,
-		  &error );
+	          volume,
+	          utf16_label,
+	          0,
+	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1800,10 +1800,10 @@ int fsxfs_test_volume_get_utf16_label(
 	 &error );
 
 	result = libfsxfs_volume_get_utf16_label(
-		  volume,
-		  utf16_label,
-		  (size_t) SSIZE_MAX + 1,
-		  &error );
+	          volume,
+	          utf16_label,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1859,8 +1859,8 @@ int fsxfs_test_volume_get_root_directory(
 	 root_directory );
 
 	result = libfsxfs_file_entry_free(
-		  &root_directory,
-		  &error );
+	          &root_directory,
+	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1895,9 +1895,9 @@ int fsxfs_test_volume_get_root_directory(
 	 &error );
 
 	result = libfsxfs_volume_get_root_directory(
-		  volume,
-		  NULL,
-		  &error );
+	          volume,
+	          NULL,
+	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -2143,9 +2143,11 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT )
 
-		/* TODO: add tests for libfsxfs_volume_open_read */
+		/* TODO: add tests for libfsxfs_volume_open_read
+		 */
 
-		/* TODO: add tests for libfsxfs_volume_read_allocation_groups */
+		/* TODO: add tests for libfsxfs_volume_read_allocation_groups
+		 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT ) */
 
@@ -2181,7 +2183,8 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT )
 
-		/* TODO: add tests for libfsxfs_internal_volume_get_root_directory */
+		/* TODO: add tests for libfsxfs_internal_volume_get_root_directory
+		 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT ) */
 
@@ -2192,27 +2195,33 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT )
 
-		/* TODO: add tests for libfsxfs_internal_volume_get_file_entry_by_inode */
+		/* TODO: add tests for libfsxfs_internal_volume_get_file_entry_by_inode
+		 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT ) */
 
-		/* TODO: add tests for libfsxfs_volume_get_file_entry_by_inode */
+		/* TODO: add tests for libfsxfs_volume_get_file_entry_by_inode
+		 */
 
 #if defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT )
 
-		/* TODO: add tests for libfsxfs_internal_volume_get_file_entry_by_utf8_path */
+		/* TODO: add tests for libfsxfs_internal_volume_get_file_entry_by_utf8_path
+		 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT ) */
 
-		/* TODO: add tests for libfsxfs_volume_get_file_entry_by_utf8_path */
+		/* TODO: add tests for libfsxfs_volume_get_file_entry_by_utf8_path
+		 */
 
 #if defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT )
 
-		/* TODO: add tests for libfsxfs_internal_volume_get_file_entry_by_utf16_path */
+		/* TODO: add tests for libfsxfs_internal_volume_get_file_entry_by_utf16_path
+		 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT ) */
 
-		/* TODO: add tests for libfsxfs_volume_get_file_entry_by_utf16_path */
+		/* TODO: add tests for libfsxfs_volume_get_file_entry_by_utf16_path
+		 */
 
 		/* Clean up
 		 */

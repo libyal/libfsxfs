@@ -778,7 +778,8 @@ int fsxfs_test_file_system_block_read_file_io_handle(
 
 	/* Test data invalid
 	 */
-/* TODO implement */
+	/* TODO implement
+	 */
 
 	/* Clean up
 	 */
@@ -889,6 +890,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT ) */
+#endif
 }
 

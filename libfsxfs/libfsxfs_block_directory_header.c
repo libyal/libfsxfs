@@ -90,7 +90,12 @@ int libfsxfs_block_directory_header_initialize(
 		 "%s: unable to clear block directory header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *block_directory_header );
+
+		*block_directory_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

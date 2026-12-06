@@ -88,7 +88,12 @@ int libfsxfs_directory_leaf_block_header_initialize(
 		 "%s: unable to clear directory leaf block header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *directory_leaf_block_header );
+
+		*directory_leaf_block_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -142,7 +147,7 @@ int libfsxfs_directory_leaf_block_header_read_data(
      size_t data_size,
      libcerror_error_t **error )
 {
-	static char *function = "libfsxfs_directory_leaf_block_header_read_data";
+	static char *function   = "libfsxfs_directory_leaf_block_header_read_data";
 
 #if defined( HAVE_DEBUG_OUTPUT )
 	size_t data_offset      = 0;

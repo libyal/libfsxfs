@@ -26,8 +26,8 @@
 #include <types.h>
 
 #include "libfsxfs_block_descriptor.h"
-#include "libfsxfs_libcerror.h"
 #include "libfsxfs_libcdata.h"
+#include "libfsxfs_libcerror.h"
 
 #if defined( __cplusplus )
 extern "C" {

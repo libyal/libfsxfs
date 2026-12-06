@@ -148,10 +148,12 @@ int libfsxfs_data_stream_initialize_from_extents(
 	libfdata_stream_t *safe_data_stream = NULL;
 	libfsxfs_extent_t *extent           = NULL;
 	static char *function               = "libfsxfs_data_stream_initialize_from_extents";
-	size64_t data_segment_size          = 0;
 	off64_t data_segment_offset         = 0;
+	size64_t data_segment_size          = 0;
+	uint64_t absolute_block_number      = 0;
+	uint64_t allocation_group_index     = 0;
+	uint64_t maximum_block_number       = 0;
 	uint64_t relative_block_number      = 0;
-	int allocation_group_index          = 0;
 	int extent_index                    = 0;
 	int number_of_extents               = 0;
 	int segment_index                   = 0;
@@ -200,6 +202,17 @@ int libfsxfs_data_stream_initialize_from_extents(
 
 		return( -1 );
 	}
+	if( io_handle->number_of_relative_block_number_bits > 31 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid IO handle - number of relative block number bits value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
 	if( libfdata_stream_initialize(
 	     &safe_data_stream,
 	     NULL,
@@ -235,6 +248,8 @@ int libfsxfs_data_stream_initialize_from_extents(
 
 		goto on_error;
 	}
+	maximum_block_number = (uint64_t) INT64_MAX / io_handle->block_size;
+
 	for( extent_index = 0;
 	     extent_index < number_of_extents;
 	     extent_index++ )
@@ -267,14 +282,14 @@ int libfsxfs_data_stream_initialize_from_extents(
 
 			goto on_error;
 		}
-		allocation_group_index = (int) ( extent->physical_block_number >> io_handle->number_of_relative_block_number_bits );
-		relative_block_number  = extent->physical_block_number & ( ( 1 << io_handle->number_of_relative_block_number_bits ) - 1 );
+		allocation_group_index = extent->physical_block_number >> io_handle->number_of_relative_block_number_bits;
+		relative_block_number  = extent->physical_block_number & ( ( (uint64_t) 1 << io_handle->number_of_relative_block_number_bits ) - 1 );
 
 #if defined( HAVE_DEBUG_OUTPUT )
 		if( libcnotify_verbose != 0 )
 		{
 			libcnotify_printf(
-			 "%s: extent: %d allocation group index\t: %d\n",
+			 "%s: extent: %d allocation group index\t: %" PRIu64 "\n",
 			 function,
 			 extent_index,
 			 allocation_group_index );
@@ -290,8 +305,47 @@ int libfsxfs_data_stream_initialize_from_extents(
 		}
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
-		data_segment_offset = ( ( (off64_t) allocation_group_index * io_handle->allocation_group_size ) + relative_block_number ) * io_handle->block_size;
-		data_segment_size   = (size64_t) extent->number_of_blocks * io_handle->block_size;
+		if( allocation_group_index > ( maximum_block_number / io_handle->allocation_group_size ) )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid extent: %d - allocation group index value out of bounds.",
+			 function,
+			 extent_index );
+
+			goto on_error;
+		}
+		absolute_block_number = allocation_group_index * io_handle->allocation_group_size;
+
+		if( relative_block_number > ( maximum_block_number - absolute_block_number ) )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid extent: %d - relative block number value out of bounds.",
+			 function,
+			 extent_index );
+
+			goto on_error;
+		}
+		data_segment_offset = (off64_t) ( ( absolute_block_number + relative_block_number ) * io_handle->block_size );
+
+		if( extent->number_of_blocks > maximum_block_number )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid extent: %d - number of blocks value out of bounds.",
+			 function,
+			 extent_index );
+
+			goto on_error;
+		}
+		data_segment_size = (size64_t) extent->number_of_blocks * io_handle->block_size;
 
 		if( libfdata_stream_append_segment(
 		     safe_data_stream,

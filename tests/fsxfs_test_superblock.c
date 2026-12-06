@@ -20,7 +20,9 @@
  */
 
 #include <common.h>
+#include <byte_stream.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -312,8 +314,13 @@ on_error:
 int fsxfs_test_superblock_read_data(
      void )
 {
+	uint8_t invalid_superblock_data[ 512 ];
+	uint8_t utf8_label[ 16 ];
+	uint16_t utf16_label[ 16 ];
+
 	libcerror_error_t *error          = NULL;
 	libfsxfs_superblock_t *superblock = NULL;
+	size_t label_size                 = 0;
 	int result                        = 0;
 
 	/* Initialize test
@@ -352,8 +359,179 @@ int fsxfs_test_superblock_read_data(
 	 "error",
 	 error );
 
+	/* Test UTF-8 and UTF-16 volume label getters on valid superblock
+	 */
+	result = libfsxfs_superblock_get_utf8_volume_label_size(
+	          superblock,
+	          &label_size,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_EQUAL_SIZE(
+	 "label_size",
+	 label_size,
+	 (size_t) 9 );
+
+	result = libfsxfs_superblock_get_utf8_volume_label(
+	          superblock,
+	          utf8_label,
+	          16,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsxfs_superblock_get_utf16_volume_label_size(
+	          superblock,
+	          &label_size,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_EQUAL_SIZE(
+	 "label_size",
+	 label_size,
+	 (size_t) 9 );
+
+	result = libfsxfs_superblock_get_utf16_volume_label(
+	          superblock,
+	          utf16_label,
+	          16,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test valid non-power-of-two allocation_group_size (5000) with agblklog == 13
+	 */
+	if( memory_copy(
+	     invalid_superblock_data,
+	     fsxfs_test_superblock_data1,
+	     512 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	byte_stream_copy_from_uint32_big_endian(
+	 &( invalid_superblock_data[ 84 ] ),
+	 5000 );
+
+	invalid_superblock_data[ 124 ] = 13;
+
+	result = libfsxfs_superblock_read_data(
+	          superblock,
+	          invalid_superblock_data,
+	          512,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Test error cases
 	 */
+	/* Test allocation_group_size_log2 too small for allocation_group_size (4096)
+	 */
+	if( memory_copy(
+	     invalid_superblock_data,
+	     fsxfs_test_superblock_data1,
+	     512 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	invalid_superblock_data[ 124 ] = 11;
+
+	result = libfsxfs_superblock_read_data(
+	          superblock,
+	          invalid_superblock_data,
+	          512,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSXFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test allocation_group_size_log2 too large for allocation_group_size (4096)
+	 */
+	invalid_superblock_data[ 124 ] = 13;
+
+	result = libfsxfs_superblock_read_data(
+	          superblock,
+	          invalid_superblock_data,
+	          512,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSXFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test allocation_group_size_log2 == 0 and == 32
+	 */
+	invalid_superblock_data[ 124 ] = 0;
+
+	result = libfsxfs_superblock_read_data(
+	          superblock,
+	          invalid_superblock_data,
+	          512,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	invalid_superblock_data[ 124 ] = 32;
+
+	result = libfsxfs_superblock_read_data(
+	          superblock,
+	          invalid_superblock_data,
+	          512,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
 	result = libfsxfs_superblock_read_data(
 	          NULL,
 	          fsxfs_test_superblock_data1,
@@ -653,10 +831,6 @@ int fsxfs_test_superblock_read_file_io_handle(
 	 "error",
 	 error );
 
-	/* Test data invalid
-	 */
-/* TODO implement */
-
 	/* Clean up
 	 */
 	result = libfsxfs_superblock_free(
@@ -734,7 +908,8 @@ int main(
 	 "libfsxfs_superblock_read_file_io_handle",
 	 fsxfs_test_superblock_read_file_io_handle );
 
-/* TODO add additional tests */
+	/* TODO add additional tests
+	 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT ) */
 
@@ -745,6 +920,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT ) */
+#endif
 }
 

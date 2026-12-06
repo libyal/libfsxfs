@@ -90,7 +90,12 @@ int libfsxfs_block_directory_footer_initialize(
 		 "%s: unable to clear block directory footer.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *block_directory_footer );
+
+		*block_directory_footer = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

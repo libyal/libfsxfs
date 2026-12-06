@@ -88,7 +88,12 @@ int libfsxfs_directory_table_header_initialize(
 		 "%s: unable to clear directory table header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *directory_table_header );
+
+		*directory_table_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

@@ -323,9 +323,9 @@ int libfsxfs_inode_read_data(
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
 	if( memory_compare(
-	    ( (fsxfs_inode_v1_t *) data )->signature,
-	    "IN",
-	    2 ) != 0 )
+	     ( (fsxfs_inode_v1_t *) data )->signature,
+	     "IN",
+	     2 ) != 0 )
 	{
 		libcerror_error_set(
 		 error,

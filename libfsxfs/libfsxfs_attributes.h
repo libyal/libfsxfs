@@ -27,6 +27,7 @@
 
 #include "libfsxfs_attribute_values.h"
 #include "libfsxfs_attributes_leaf_block_header.h"
+#include "libfsxfs_block_tree.h"
 #include "libfsxfs_inode.h"
 #include "libfsxfs_io_handle.h"
 #include "libfsxfs_libbfio.h"
@@ -42,6 +43,7 @@ int libfsxfs_attributes_read_branch_values(
      libfsxfs_io_handle_t *io_handle,
      libbfio_handle_t *file_io_handle,
      libfsxfs_inode_t *inode,
+     libfsxfs_block_tree_t *node_block_tree,
      const uint8_t *data,
      size_t data_size,
      libcdata_array_t *extended_attributes_array,
@@ -59,6 +61,7 @@ int libfsxfs_attributes_read_from_block(
      libfsxfs_io_handle_t *io_handle,
      libbfio_handle_t *file_io_handle,
      libfsxfs_inode_t *inode,
+     libfsxfs_block_tree_t *node_block_tree,
      uint32_t block_number,
      libcdata_array_t *extended_attributes_array,
      int recursion_depth,

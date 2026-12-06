@@ -69,9 +69,9 @@ DISTCLEANFILES = \
 	config.log \
 	libfsxfs.pc \
 	libfsxfs.spec \
+	po/Makevars \
 	Makefile \
-	Makefile.in \
-	po/Makevars
+	Makefile.in
 
 pkgconfigdir = $(libdir)/pkgconfig
 

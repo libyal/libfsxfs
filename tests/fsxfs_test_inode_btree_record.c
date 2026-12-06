@@ -46,14 +46,14 @@ uint8_t fsxfs_test_inode_btree_record_data1[ 16 ] = {
 int fsxfs_test_inode_btree_record_initialize(
      void )
 {
-	libcerror_error_t *error              = NULL;
+	libcerror_error_t *error                          = NULL;
 	libfsxfs_inode_btree_record_t *inode_btree_record = NULL;
-	int result                            = 0;
+	int result                                        = 0;
 
 #if defined( HAVE_FSXFS_TEST_MEMORY )
-	int number_of_malloc_fail_tests       = 1;
-	int number_of_memset_fail_tests       = 1;
-	int test_number                       = 0;
+	int number_of_malloc_fail_tests                   = 1;
+	int number_of_memset_fail_tests                   = 1;
+	int test_number                                   = 0;
 #endif
 
 	/* Test regular cases
@@ -279,9 +279,9 @@ on_error:
 int fsxfs_test_inode_btree_record_read_data(
      void )
 {
-	libcerror_error_t *error              = NULL;
+	libcerror_error_t *error                          = NULL;
 	libfsxfs_inode_btree_record_t *inode_btree_record = NULL;
-	int result                            = 0;
+	int result                                        = 0;
 
 	/* Initialize test
 	 */
@@ -469,6 +469,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT ) */
+#endif
 }
 

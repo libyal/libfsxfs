@@ -552,9 +552,8 @@ int libfsxfs_volume_open_wide(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_IO,
 		 LIBCERROR_IO_ERROR_OPEN_FAILED,
-		 "%s: unable to open volume: %ls.",
-		 function,
-		 filename );
+		 "%s: unable to open volume.",
+		 function );
 
 		goto on_error;
 	}
@@ -773,7 +772,7 @@ on_error:
 	{
 		libbfio_handle_close(
 		 file_io_handle,
-		 error );
+		 NULL );
 	}
 	return( -1 );
 }
@@ -848,7 +847,8 @@ int libfsxfs_volume_close(
 			}
 		}
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( internal_volume->file_io_handle_opened_in_library != 0 )
 	{
 		if( libbfio_handle_close(
@@ -1748,7 +1748,7 @@ int libfsxfs_internal_volume_get_root_directory(
      libcerror_error_t **error )
 {
 	libfsxfs_inode_t *inode = NULL;
-	static char *function   = "libfsxfs_volume_get_root_directory";
+	static char *function   = "libfsxfs_internal_volume_get_root_directory";
 
 	if( internal_volume == NULL )
 	{

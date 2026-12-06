@@ -91,7 +91,12 @@ int libfsxfs_extent_btree_initialize(
 		 "%s: unable to clear extent B+ tree.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *extent_btree );
+
+		*extent_btree = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -554,8 +559,10 @@ int libfsxfs_extent_btree_get_extents_from_node(
 	libfsxfs_btree_block_t *btree_block = NULL;
 	static char *function               = "libfsxfs_extent_btree_get_extents_from_node";
 	off64_t btree_block_offset          = 0;
+	uint64_t absolute_block_number      = 0;
+	uint64_t allocation_group_index     = 0;
+	uint64_t maximum_block_number       = 0;
 	uint64_t relative_block_number      = 0;
-	int allocation_group_index          = 0;
 	int compare_result                  = 0;
 
 	if( extent_btree == NULL )
@@ -602,14 +609,37 @@ int libfsxfs_extent_btree_get_extents_from_node(
 
 		return( -1 );
 	}
-	allocation_group_index = (int) ( block_number >> io_handle->number_of_relative_block_number_bits );
-	relative_block_number  = block_number & ( ( 1 << io_handle->number_of_relative_block_number_bits ) - 1 );
+	if( io_handle->number_of_relative_block_number_bits > 31 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid IO handle - number of relative block number bits value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
+	if( ( recursion_depth < 0 )
+	 || ( recursion_depth > LIBFSXFS_MAXIMUM_RECURSION_DEPTH ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid recursion depth value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
+	allocation_group_index = block_number >> io_handle->number_of_relative_block_number_bits;
+	relative_block_number  = block_number & ( ( (uint64_t) 1 << io_handle->number_of_relative_block_number_bits ) - 1 );
 
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: allocation group index\t: %d\n",
+		 "%s: allocation group index\t: %" PRIu64 "\n",
 		 function,
 		 allocation_group_index );
 
@@ -623,7 +653,33 @@ int libfsxfs_extent_btree_get_extents_from_node(
 	}
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
-	btree_block_offset = ( ( (off64_t) allocation_group_index * io_handle->allocation_group_size ) + relative_block_number ) * io_handle->block_size;
+	maximum_block_number = (uint64_t) INT64_MAX / io_handle->block_size;
+
+	if( allocation_group_index > ( maximum_block_number / io_handle->allocation_group_size ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid allocation group index value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
+	absolute_block_number = allocation_group_index * io_handle->allocation_group_size;
+
+	if( relative_block_number > ( maximum_block_number - absolute_block_number ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid relative block number value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
+	btree_block_offset = (off64_t) ( ( absolute_block_number + relative_block_number ) * io_handle->block_size );
 
 	if( libfsxfs_btree_block_initialize(
 	     &btree_block,
@@ -651,7 +707,7 @@ int libfsxfs_extent_btree_get_extents_from_node(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_IO,
 		 LIBCERROR_IO_ERROR_READ_FAILED,
-		 "%s: unable to read extent B+ tree block: %" PRIu32 " at offset: %" PRIi64 " (0x%08" PRIx64 ").",
+		 "%s: unable to read extent B+ tree block: %" PRIu64 " at offset: %" PRIi64 " (0x%08" PRIx64 ").",
 		 function,
 		 block_number,
 		 btree_block_offset,

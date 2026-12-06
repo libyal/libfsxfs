@@ -554,13 +554,15 @@ int libfsxfs_block_directory_read_data(
 		if( ( name_size == 1 )
 		 && ( data[ data_offset ] == '.' ) )
 		{
-			/* Ignore self directory entry "." */
+			/* Ignore self directory entry "."
+			 */
 		}
 		else if( ( name_size == 2 )
 		      && ( data[ data_offset ] == '.' )
 		      && ( data[ data_offset + 1 ] == '.' ) )
 		{
-			/* Ignore parent directory entry ".." */
+			/* Ignore parent directory entry ".."
+			 */
 		}
 		else
 		{

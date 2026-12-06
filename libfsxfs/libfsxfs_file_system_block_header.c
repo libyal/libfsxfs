@@ -91,7 +91,12 @@ int libfsxfs_file_system_block_header_initialize(
 		 "%s: unable to clear file system block header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *file_system_block_header );
+
+		*file_system_block_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

@@ -161,7 +161,7 @@ PyObject *pyfsxfs_extended_attributes_new(
            int number_of_items )
 {
 	pyfsxfs_extended_attributes_t *sequence_object = NULL;
-	static char *function                           = "pyfsxfs_extended_attributes_new";
+	static char *function                          = "pyfsxfs_extended_attributes_new";
 
 	if( parent_object == NULL )
 	{

@@ -3021,7 +3021,7 @@ int libfsxfs_file_entry_get_number_of_sub_file_entries(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve directory for inode: %" PRIu32 ".",
+			 "%s: unable to retrieve directory for inode: %" PRIu64 ".",
 			 function,
 			 internal_file_entry->inode_number );
 
@@ -3139,7 +3139,7 @@ int libfsxfs_file_entry_get_sub_file_entry_by_index(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve directory for inode: %" PRIu32 ".",
+			 "%s: unable to retrieve directory for inode: %" PRIu64 ".",
 			 function,
 			 internal_file_entry->inode_number );
 
@@ -3176,7 +3176,7 @@ int libfsxfs_file_entry_get_sub_file_entry_by_index(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_IO,
 			 LIBCERROR_IO_ERROR_READ_FAILED,
-			 "%s: unable to retrieve sub directory entry: %d inode: %" PRIu64 "\n",
+			 "%s: unable to retrieve sub directory entry: %d inode: %" PRIu64 ".",
 			 function,
 			 sub_file_entry_index,
 			 sub_directory_entry->inode_number );
@@ -3325,7 +3325,7 @@ int libfsxfs_file_entry_get_sub_file_entry_by_utf8_name(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve directory for inode: %" PRIu32 ".",
+			 "%s: unable to retrieve directory for inode: %" PRIu64 ".",
 			 function,
 			 internal_file_entry->inode_number );
 
@@ -3354,7 +3354,8 @@ int libfsxfs_file_entry_get_sub_file_entry_by_utf8_name(
 		}
 		else if( result != 0 )
 		{
-			/* TODO */
+			/* TODO
+			 */
 			result = -1;
 		}
 	}
@@ -3451,7 +3452,7 @@ int libfsxfs_file_entry_get_sub_file_entry_by_utf16_name(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve directory for inode: %" PRIu32 ".",
+			 "%s: unable to retrieve directory for inode: %" PRIu64 ".",
 			 function,
 			 internal_file_entry->inode_number );
 
@@ -3480,7 +3481,8 @@ int libfsxfs_file_entry_get_sub_file_entry_by_utf16_name(
 		}
 		else if( result != 0 )
 		{
-			/* TODO */
+			/* TODO
+			 */
 			result = -1;
 		}
 	}
@@ -3714,7 +3716,7 @@ off64_t libfsxfs_file_entry_seek_offset(
          libcerror_error_t **error )
 {
 	libfsxfs_internal_file_entry_t *internal_file_entry = NULL;
-	static char *function                                = "libfsxfs_file_entry_seek_offset";
+	static char *function                               = "libfsxfs_file_entry_seek_offset";
 
 	if( file_entry == NULL )
 	{
@@ -3975,7 +3977,7 @@ int libfsxfs_file_entry_get_number_of_extents(
 {
 	libfsxfs_internal_file_entry_t *internal_file_entry = NULL;
 	static char *function                               = "libfsxfs_file_entry_get_number_of_extents";
-	int result                                           = 1;
+	int result                                          = 1;
 
 	if( file_entry == NULL )
 	{

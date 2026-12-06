@@ -515,10 +515,12 @@ int libfsxfs_inode_btree_get_inode_from_leaf_node(
 		if( ( inode_number >= inode_btree_record->inode_number )
 		 && ( inode_number < ( inode_btree_record->inode_number + 64 ) ) )
 		{
-/* TODO check bitmap */
+			/* TODO check bitmap
+			 */
 			result = 1;
 		}
-/* TODO cache records in block */
+		/* TODO cache records in block
+		 */
 		if( libfsxfs_inode_btree_record_free(
 		     &inode_btree_record,
 		     error ) != 1 )
@@ -602,6 +604,18 @@ int libfsxfs_inode_btree_get_inode_from_node(
 
 		return( -1 );
 	}
+	if( ( recursion_depth < 0 )
+	 || ( recursion_depth > LIBFSXFS_MAXIMUM_RECURSION_DEPTH ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid recursion depth value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
 	if( allocation_group_block_number > (uint64_t) ( INT64_MAX / io_handle->block_size ) )
 	{
 		libcerror_error_set(
@@ -652,7 +666,7 @@ int libfsxfs_inode_btree_get_inode_from_node(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_IO,
 		 LIBCERROR_IO_ERROR_READ_FAILED,
-		 "%s: unable to read inode B+ tree block: %" PRIu32 " at offset: %" PRIi64 " (0x%08" PRIx64 ").",
+		 "%s: unable to read inode B+ tree block: %" PRIu64 " at offset: %" PRIi64 " (0x%08" PRIx64 ").",
 		 function,
 		 relative_block_number,
 		 btree_block_offset,
@@ -785,8 +799,12 @@ int libfsxfs_inode_btree_get_inode_by_number(
 	libfsxfs_inode_information_t *inode_information = NULL;
 	static char *function                           = "libfsxfs_inode_btree_get_inode_by_number";
 	uint64_t allocation_group_block_number          = 0;
+	uint64_t allocation_group_index                 = 0;
+	uint64_t allocation_group_offset                = 0;
+	uint64_t maximum_block_number                   = 0;
 	uint64_t relative_inode_number                  = 0;
-	int allocation_group_index                      = 0;
+	uint64_t relative_inode_offset                  = 0;
+	int number_of_allocation_groups                 = 0;
 	int result                                      = 0;
 
 	if( inode_btree == NULL )
@@ -833,6 +851,28 @@ int libfsxfs_inode_btree_get_inode_by_number(
 
 		return( -1 );
 	}
+	if( io_handle->inode_size == 0 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid IO handle - inode size value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
+	if( io_handle->number_of_relative_inode_number_bits > 31 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid IO handle - number of relative inode number bits value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
 	if( file_offset == NULL )
 	{
 		libcerror_error_set(
@@ -844,14 +884,14 @@ int libfsxfs_inode_btree_get_inode_by_number(
 
 		return( -1 );
 	}
-	allocation_group_index = (int) ( absolute_inode_number >> io_handle->number_of_relative_inode_number_bits );
+	allocation_group_index = absolute_inode_number >> io_handle->number_of_relative_inode_number_bits;
 	relative_inode_number  = absolute_inode_number & ( ( (uint64_t) 1 << io_handle->number_of_relative_inode_number_bits ) - 1 );
 
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: allocation group index\t: %d\n",
+		 "%s: allocation group index\t: %" PRIu64 "\n",
 		 function,
 		 allocation_group_index );
 
@@ -865,9 +905,48 @@ int libfsxfs_inode_btree_get_inode_by_number(
 	}
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
+	if( libcdata_array_get_number_of_entries(
+	     inode_btree->inode_information_array,
+	     &number_of_allocation_groups,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve number of allocation groups.",
+		 function );
+
+		return( -1 );
+	}
+	if( ( number_of_allocation_groups < 0 )
+	 || ( allocation_group_index >= (uint64_t) number_of_allocation_groups ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid allocation group index value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
+	maximum_block_number = (uint64_t) INT64_MAX / io_handle->block_size;
+
+	if( allocation_group_index > ( maximum_block_number / io_handle->allocation_group_size ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid allocation group index value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
 	if( libcdata_array_get_entry_by_index(
 	     inode_btree->inode_information_array,
-	     allocation_group_index,
+	     (int) allocation_group_index,
 	     (intptr_t **) &inode_information,
 	     error ) != 1 )
 	{
@@ -875,13 +954,13 @@ int libfsxfs_inode_btree_get_inode_by_number(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve inode information: %d.",
+		 "%s: unable to retrieve inode information: %" PRIu64 ".",
 		 function,
 		 allocation_group_index );
 
 		return( -1 );
 	}
-	allocation_group_block_number = (uint64_t) allocation_group_index * io_handle->allocation_group_size;
+	allocation_group_block_number = allocation_group_index * io_handle->allocation_group_size;
 
 	if( inode_information == NULL )
 	{
@@ -919,7 +998,33 @@ int libfsxfs_inode_btree_get_inode_by_number(
 	}
 	else if( result != 0 )
 	{
-		*file_offset = ( (off64_t) allocation_group_block_number * io_handle->block_size ) + ( (off64_t) relative_inode_number * io_handle->inode_size );
+		allocation_group_offset = allocation_group_block_number * io_handle->block_size;
+
+		if( relative_inode_number > ( (uint64_t) INT64_MAX / io_handle->inode_size ) )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid relative inode number value out of bounds.",
+			 function );
+
+			return( -1 );
+		}
+		relative_inode_offset = relative_inode_number * io_handle->inode_size;
+
+		if( relative_inode_offset > ( (uint64_t) INT64_MAX - allocation_group_offset ) )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid file offset value out of bounds.",
+			 function );
+
+			return( -1 );
+		}
+		*file_offset = (off64_t) ( allocation_group_offset + relative_inode_offset );
 	}
 	return( result );
 }

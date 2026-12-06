@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -36,6 +37,193 @@
 #include "../libfsxfs/libfsxfs_buffer_data_handle.h"
 
 #if defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT )
+
+/* Tests the libfsxfs_buffer_data_handle_initialize function
+ * Returns 1 if successful or 0 if not
+ */
+int fsxfs_test_buffer_data_handle_initialize(
+     void )
+{
+	uint8_t data[ 16 ] = { 0 };
+
+	libcerror_error_t *error                   = NULL;
+	libfsxfs_buffer_data_handle_t *data_handle = NULL;
+	int result                                 = 0;
+
+#if defined( HAVE_FSXFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests            = 1;
+	int number_of_memset_fail_tests            = 1;
+	int test_number                            = 0;
+#endif
+
+	result = libfsxfs_buffer_data_handle_initialize(
+	          &data_handle,
+	          data,
+	          16,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_IS_NOT_NULL(
+	 "data_handle",
+	 data_handle );
+
+	FSXFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsxfs_buffer_data_handle_free(
+	          &data_handle,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_IS_NULL(
+	 "data_handle",
+	 data_handle );
+
+	/* Error cases
+	 */
+	result = libfsxfs_buffer_data_handle_initialize(
+	          NULL,
+	          data,
+	          16,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	data_handle = (libfsxfs_buffer_data_handle_t *) 0x12345678UL;
+
+	result = libfsxfs_buffer_data_handle_initialize(
+	          &data_handle,
+	          data,
+	          16,
+	          &error );
+
+	data_handle = NULL;
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsxfs_buffer_data_handle_initialize(
+	          &data_handle,
+	          data,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FSXFS_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		fsxfs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfsxfs_buffer_data_handle_initialize(
+		          &data_handle,
+		          data,
+		          16,
+		          &error );
+
+		if( fsxfs_test_malloc_attempts_before_fail != -1 )
+		{
+			fsxfs_test_malloc_attempts_before_fail = -1;
+
+			if( data_handle != NULL )
+			{
+				libfsxfs_buffer_data_handle_free(
+				 &data_handle,
+				 NULL );
+			}
+		}
+		else
+		{
+			FSXFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	for( test_number = 0;
+	     test_number < number_of_memset_fail_tests;
+	     test_number++ )
+	{
+		fsxfs_test_memset_attempts_before_fail = test_number;
+
+		result = libfsxfs_buffer_data_handle_initialize(
+		          &data_handle,
+		          data,
+		          16,
+		          &error );
+
+		if( fsxfs_test_memset_attempts_before_fail != -1 )
+		{
+			fsxfs_test_memset_attempts_before_fail = -1;
+
+			if( data_handle != NULL )
+			{
+				libfsxfs_buffer_data_handle_free(
+				 &data_handle,
+				 NULL );
+			}
+		}
+		else
+		{
+			FSXFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_FSXFS_TEST_MEMORY ) */
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( data_handle != NULL )
+	{
+		libfsxfs_buffer_data_handle_free(
+		 &data_handle,
+		 NULL );
+	}
+	return( 0 );
+}
 
 /* Tests the libfsxfs_buffer_data_handle_free function
  * Returns 1 if successful or 0 if not
@@ -75,6 +263,186 @@ on_error:
 	return( 0 );
 }
 
+/* Tests libfsxfs_buffer_data_handle_read_segment_data and seek_segment_offset
+ * Returns 1 if successful or 0 if not
+ */
+int fsxfs_test_buffer_data_handle_read_and_seek(
+     void )
+{
+	uint8_t buffer[ 16 ];
+	uint8_t source_data[ 16 ] = {
+		0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17,
+		0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f };
+
+	libcerror_error_t *error                   = NULL;
+	libfsxfs_buffer_data_handle_t *data_handle = NULL;
+	off64_t offset                             = 0;
+	ssize_t read_count                         = 0;
+	int result                                 = 0;
+
+	result = libfsxfs_buffer_data_handle_initialize(
+	          &data_handle,
+	          source_data,
+	          16,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	offset = libfsxfs_buffer_data_handle_seek_segment_offset(
+	          data_handle,
+	          NULL,
+	          0,
+	          0,
+	          4,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 (int64_t) offset,
+	 (int64_t) 4 );
+
+	read_count = libfsxfs_buffer_data_handle_read_segment_data(
+	              data_handle,
+	              NULL,
+	              0,
+	              0,
+	              buffer,
+	              8,
+	              0,
+	              0,
+	              &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 8 );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "memory_compare",
+	 memory_compare(
+	  buffer,
+	  &( source_data[ 4 ] ),
+	  8 ),
+	 0 );
+
+	/* Read past end returns remaining bytes (4)
+	 */
+	read_count = libfsxfs_buffer_data_handle_read_segment_data(
+	              data_handle,
+	              NULL,
+	              0,
+	              0,
+	              buffer,
+	              8,
+	              0,
+	              0,
+	              &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 4 );
+
+	/* Read at EOF returns 0
+	 */
+	read_count = libfsxfs_buffer_data_handle_read_segment_data(
+	              data_handle,
+	              NULL,
+	              0,
+	              0,
+	              buffer,
+	              8,
+	              0,
+	              0,
+	              &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 0 );
+
+	/* Error cases
+	 */
+	offset = libfsxfs_buffer_data_handle_seek_segment_offset(
+	          NULL,
+	          NULL,
+	          0,
+	          0,
+	          0,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 (int64_t) offset,
+	 (int64_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	offset = libfsxfs_buffer_data_handle_seek_segment_offset(
+	          data_handle,
+	          NULL,
+	          0,
+	          0,
+	          -1,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 (int64_t) offset,
+	 (int64_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libfsxfs_buffer_data_handle_read_segment_data(
+	              NULL,
+	              NULL,
+	              0,
+	              0,
+	              buffer,
+	              8,
+	              0,
+	              0,
+	              &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsxfs_buffer_data_handle_free(
+	          &data_handle,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( data_handle != NULL )
+	{
+		libfsxfs_buffer_data_handle_free(
+		 &data_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT ) */
 
 /* The main program
@@ -94,15 +462,17 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT )
 
-	/* TODO: add tests for libfsxfs_buffer_data_handle_initialize */
+	FSXFS_TEST_RUN(
+	 "libfsxfs_buffer_data_handle_initialize",
+	 fsxfs_test_buffer_data_handle_initialize );
 
 	FSXFS_TEST_RUN(
 	 "libfsxfs_buffer_data_handle_free",
 	 fsxfs_test_buffer_data_handle_free );
 
-	/* TODO: add tests for libfsxfs_buffer_data_handle_read_segment_data */
-
-	/* TODO: add tests for libfsxfs_buffer_data_handle_seek_segment_offset */
+	FSXFS_TEST_RUN(
+	 "libfsxfs_buffer_data_handle_read_and_seek",
+	 fsxfs_test_buffer_data_handle_read_and_seek );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT ) */
 
@@ -113,6 +483,5 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT ) */
+#endif
 }
-

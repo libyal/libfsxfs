@@ -43,20 +43,33 @@ check_PROGRAMS = \
 	fsxfs_test_attributes_leaf_block_header \
 	fsxfs_test_attributes_table \
 	fsxfs_test_attributes_table_header \
+	fsxfs_test_block_data_handle \
+	fsxfs_test_block_descriptor \
 	fsxfs_test_block_directory \
 	fsxfs_test_block_directory_footer \
 	fsxfs_test_block_directory_header \
+	fsxfs_test_block_tree \
+	fsxfs_test_block_tree_node \
 	fsxfs_test_btree_block \
 	fsxfs_test_btree_header \
 	fsxfs_test_buffer_data_handle \
+	fsxfs_test_data_stream \
+	fsxfs_test_directory \
 	fsxfs_test_directory_entry \
+	fsxfs_test_directory_leaf_block_header \
 	fsxfs_test_directory_table \
 	fsxfs_test_directory_table_header \
 	fsxfs_test_error \
+	fsxfs_test_extended_attribute \
 	fsxfs_test_extent \
+	fsxfs_test_extent_btree \
+	fsxfs_test_extent_list \
+	fsxfs_test_extents \
 	fsxfs_test_file_entry \
+	fsxfs_test_file_system \
 	fsxfs_test_file_system_block \
 	fsxfs_test_file_system_block_header \
+	fsxfs_test_inode \
 	fsxfs_test_inode_btree \
 	fsxfs_test_inode_btree_record \
 	fsxfs_test_inode_information \
@@ -88,12 +101,15 @@ fsxfs_test_attributes_SOURCES = \
 	fsxfs_test_libbfio.h \
 	fsxfs_test_libcdata.h \
 	fsxfs_test_libcerror.h \
+	fsxfs_test_libfdata.h \
 	fsxfs_test_libfsxfs.h \
 	fsxfs_test_macros.h \
 	fsxfs_test_memory.c fsxfs_test_memory.h \
 	fsxfs_test_unused.h
 
 fsxfs_test_attributes_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBFCACHE_LIBADD@ \
 	@LIBBFIO_LIBADD@ \
 	@LIBCPATH_LIBADD@ \
 	@LIBCFILE_LIBADD@ \
@@ -140,6 +156,40 @@ fsxfs_test_attributes_table_header_SOURCES = \
 	fsxfs_test_unused.h
 
 fsxfs_test_attributes_table_header_LDADD = \
+	../libfsxfs/libfsxfs.la \
+	@LIBCERROR_LIBADD@
+
+fsxfs_test_block_data_handle_SOURCES = \
+	fsxfs_test_block_data_handle.c \
+	fsxfs_test_functions.c fsxfs_test_functions.h \
+	fsxfs_test_libbfio.h \
+	fsxfs_test_libcerror.h \
+	fsxfs_test_libfdata.h \
+	fsxfs_test_libfsxfs.h \
+	fsxfs_test_macros.h \
+	fsxfs_test_unused.h
+
+fsxfs_test_block_data_handle_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfsxfs/libfsxfs.la \
+	@LIBCERROR_LIBADD@
+
+fsxfs_test_block_descriptor_SOURCES = \
+	fsxfs_test_block_descriptor.c \
+	fsxfs_test_libcerror.h \
+	fsxfs_test_libfsxfs.h \
+	fsxfs_test_macros.h \
+	fsxfs_test_memory.c fsxfs_test_memory.h \
+	fsxfs_test_unused.h
+
+fsxfs_test_block_descriptor_LDADD = \
 	../libfsxfs/libfsxfs.la \
 	@LIBCERROR_LIBADD@
 
@@ -190,6 +240,30 @@ fsxfs_test_block_directory_header_LDADD = \
 	../libfsxfs/libfsxfs.la \
 	@LIBCERROR_LIBADD@
 
+fsxfs_test_block_tree_SOURCES = \
+	fsxfs_test_block_tree.c \
+	fsxfs_test_libcerror.h \
+	fsxfs_test_libfsxfs.h \
+	fsxfs_test_macros.h \
+	fsxfs_test_memory.c fsxfs_test_memory.h \
+	fsxfs_test_unused.h
+
+fsxfs_test_block_tree_LDADD = \
+	../libfsxfs/libfsxfs.la \
+	@LIBCERROR_LIBADD@
+
+fsxfs_test_block_tree_node_SOURCES = \
+	fsxfs_test_block_tree_node.c \
+	fsxfs_test_libcerror.h \
+	fsxfs_test_libfsxfs.h \
+	fsxfs_test_macros.h \
+	fsxfs_test_memory.c fsxfs_test_memory.h \
+	fsxfs_test_unused.h
+
+fsxfs_test_block_tree_node_LDADD = \
+	../libfsxfs/libfsxfs.la \
+	@LIBCERROR_LIBADD@
+
 fsxfs_test_btree_block_SOURCES = \
 	fsxfs_test_btree_block.c \
 	fsxfs_test_functions.c fsxfs_test_functions.h \
@@ -236,6 +310,46 @@ fsxfs_test_buffer_data_handle_LDADD = \
 	../libfsxfs/libfsxfs.la \
 	@LIBCERROR_LIBADD@
 
+fsxfs_test_data_stream_SOURCES = \
+	fsxfs_test_data_stream.c \
+	fsxfs_test_libcdata.h \
+	fsxfs_test_libcerror.h \
+	fsxfs_test_libfdata.h \
+	fsxfs_test_libfsxfs.h \
+	fsxfs_test_macros.h \
+	fsxfs_test_unused.h
+
+fsxfs_test_data_stream_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBFCACHE_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfsxfs/libfsxfs.la \
+	@LIBCERROR_LIBADD@
+
+fsxfs_test_directory_SOURCES = \
+	fsxfs_test_directory.c \
+	fsxfs_test_functions.c fsxfs_test_functions.h \
+	fsxfs_test_libbfio.h \
+	fsxfs_test_libcdata.h \
+	fsxfs_test_libcerror.h \
+	fsxfs_test_libfsxfs.h \
+	fsxfs_test_macros.h \
+	fsxfs_test_memory.c fsxfs_test_memory.h \
+	fsxfs_test_unused.h
+
+fsxfs_test_directory_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfsxfs/libfsxfs.la \
+	@LIBCERROR_LIBADD@
+
 fsxfs_test_directory_entry_SOURCES = \
 	fsxfs_test_directory_entry.c \
 	fsxfs_test_libcerror.h \
@@ -245,6 +359,18 @@ fsxfs_test_directory_entry_SOURCES = \
 	fsxfs_test_unused.h
 
 fsxfs_test_directory_entry_LDADD = \
+	../libfsxfs/libfsxfs.la \
+	@LIBCERROR_LIBADD@
+
+fsxfs_test_directory_leaf_block_header_SOURCES = \
+	fsxfs_test_directory_leaf_block_header.c \
+	fsxfs_test_libcerror.h \
+	fsxfs_test_libfsxfs.h \
+	fsxfs_test_macros.h \
+	fsxfs_test_memory.c fsxfs_test_memory.h \
+	fsxfs_test_unused.h
+
+fsxfs_test_directory_leaf_block_header_LDADD = \
 	../libfsxfs/libfsxfs.la \
 	@LIBCERROR_LIBADD@
 
@@ -283,6 +409,28 @@ fsxfs_test_error_SOURCES = \
 fsxfs_test_error_LDADD = \
 	../libfsxfs/libfsxfs.la
 
+fsxfs_test_extended_attribute_SOURCES = \
+	fsxfs_test_extended_attribute.c \
+	fsxfs_test_functions.c fsxfs_test_functions.h \
+	fsxfs_test_libbfio.h \
+	fsxfs_test_libcdata.h \
+	fsxfs_test_libcerror.h \
+	fsxfs_test_libfsxfs.h \
+	fsxfs_test_macros.h \
+	fsxfs_test_unused.h
+
+fsxfs_test_extended_attribute_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfsxfs/libfsxfs.la \
+	@LIBCERROR_LIBADD@
+
 fsxfs_test_extent_SOURCES = \
 	fsxfs_test_extent.c \
 	fsxfs_test_libcerror.h \
@@ -295,6 +443,55 @@ fsxfs_test_extent_LDADD = \
 	../libfsxfs/libfsxfs.la \
 	@LIBCERROR_LIBADD@
 
+fsxfs_test_extent_btree_SOURCES = \
+	fsxfs_test_extent_btree.c \
+	fsxfs_test_functions.c fsxfs_test_functions.h \
+	fsxfs_test_libbfio.h \
+	fsxfs_test_libcdata.h \
+	fsxfs_test_libcerror.h \
+	fsxfs_test_libfsxfs.h \
+	fsxfs_test_macros.h \
+	fsxfs_test_memory.c fsxfs_test_memory.h \
+	fsxfs_test_unused.h
+
+fsxfs_test_extent_btree_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfsxfs/libfsxfs.la \
+	@LIBCERROR_LIBADD@
+
+fsxfs_test_extent_list_SOURCES = \
+	fsxfs_test_extent_list.c \
+	fsxfs_test_libcdata.h \
+	fsxfs_test_libcerror.h \
+	fsxfs_test_libfsxfs.h \
+	fsxfs_test_macros.h \
+	fsxfs_test_unused.h
+
+fsxfs_test_extent_list_LDADD = \
+	@LIBCDATA_LIBADD@ \
+	../libfsxfs/libfsxfs.la \
+	@LIBCERROR_LIBADD@
+
+fsxfs_test_extents_SOURCES = \
+	fsxfs_test_extents.c \
+	fsxfs_test_libcdata.h \
+	fsxfs_test_libcerror.h \
+	fsxfs_test_libfsxfs.h \
+	fsxfs_test_macros.h \
+	fsxfs_test_unused.h
+
+fsxfs_test_extents_LDADD = \
+	@LIBCDATA_LIBADD@ \
+	../libfsxfs/libfsxfs.la \
+	@LIBCERROR_LIBADD@
+
 fsxfs_test_file_entry_SOURCES = \
 	fsxfs_test_file_entry.c \
 	fsxfs_test_libcerror.h \
@@ -304,6 +501,28 @@ fsxfs_test_file_entry_SOURCES = \
 	fsxfs_test_unused.h
 
 fsxfs_test_file_entry_LDADD = \
+	../libfsxfs/libfsxfs.la \
+	@LIBCERROR_LIBADD@
+
+fsxfs_test_file_system_SOURCES = \
+	fsxfs_test_file_system.c \
+	fsxfs_test_functions.c fsxfs_test_functions.h \
+	fsxfs_test_libbfio.h \
+	fsxfs_test_libcerror.h \
+	fsxfs_test_libfsxfs.h \
+	fsxfs_test_macros.h \
+	fsxfs_test_memory.c fsxfs_test_memory.h \
+	fsxfs_test_unused.h
+
+fsxfs_test_file_system_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfsxfs/libfsxfs.la \
 	@LIBCERROR_LIBADD@
 
@@ -341,8 +560,33 @@ fsxfs_test_file_system_block_header_LDADD = \
 	../libfsxfs/libfsxfs.la \
 	@LIBCERROR_LIBADD@
 
+fsxfs_test_inode_SOURCES = \
+	fsxfs_test_functions.c fsxfs_test_functions.h \
+	fsxfs_test_inode.c \
+	fsxfs_test_libbfio.h \
+	fsxfs_test_libcerror.h \
+	fsxfs_test_libfsxfs.h \
+	fsxfs_test_macros.h \
+	fsxfs_test_memory.c fsxfs_test_memory.h \
+	fsxfs_test_unused.h
+
+fsxfs_test_inode_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfsxfs/libfsxfs.la \
+	@LIBCERROR_LIBADD@
+
 fsxfs_test_inode_btree_SOURCES = \
+	fsxfs_test_functions.c fsxfs_test_functions.h \
 	fsxfs_test_inode_btree.c \
+	fsxfs_test_libbfio.h \
+	fsxfs_test_libcdata.h \
 	fsxfs_test_libcerror.h \
 	fsxfs_test_libfsxfs.h \
 	fsxfs_test_macros.h \
@@ -350,6 +594,14 @@ fsxfs_test_inode_btree_SOURCES = \
 	fsxfs_test_unused.h
 
 fsxfs_test_inode_btree_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfsxfs/libfsxfs.la \
 	@LIBCERROR_LIBADD@
 

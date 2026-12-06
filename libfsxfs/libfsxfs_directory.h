@@ -62,6 +62,7 @@ int libfsxfs_directory_read_branch_values(
      const uint8_t *data,
      size_t data_size,
      libcdata_array_t *entries_array,
+     int recursion_depth,
      libcerror_error_t **error );
 
 int libfsxfs_directory_read_leaf_values(
@@ -78,6 +79,7 @@ int libfsxfs_directory_read_from_block(
      libfsxfs_block_tree_t *node_block_tree,
      uint32_t block_number,
      libcdata_array_t *entries_array,
+     int recursion_depth,
      libcerror_error_t **error );
 
 int libfsxfs_directory_read_from_block_directory(

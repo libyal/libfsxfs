@@ -38,16 +38,19 @@
 enum LIBFSXFS_ACCESS_FLAGS
 {
 	LIBFSXFS_ACCESS_FLAG_READ		= 0x01,
-/* Reserved: not supported yet */
+	/* Reserved: not supported yet
+	 */
 	LIBFSXFS_ACCESS_FLAG_WRITE		= 0x02
 };
 
 /* The file access macros
  */
 #define LIBFSXFS_OPEN_READ			( LIBFSXFS_ACCESS_FLAG_READ )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBFSXFS_OPEN_WRITE			( LIBFSXFS_ACCESS_FLAG_WRITE )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBFSXFS_OPEN_READ_WRITE		( LIBFSXFS_ACCESS_FLAG_READ | LIBFSXFS_ACCESS_FLAG_WRITE )
 
 /* The path segment separator
@@ -64,7 +67,7 @@ enum LIBFSXFS_FILE_TYPES
 	LIBFSXFS_FILE_TYPE_BLOCK_DEVICE		= 0x6000,
 	LIBFSXFS_FILE_TYPE_REGULAR_FILE		= 0x8000,
 	LIBFSXFS_FILE_TYPE_SYMBOLIC_LINK	= 0xa000,
-	LIBFSXFS_FILE_TYPE_SOCKET		= 0xc000,
+	LIBFSXFS_FILE_TYPE_SOCKET		= 0xc000
 };
 
 /* The extent flag definitions

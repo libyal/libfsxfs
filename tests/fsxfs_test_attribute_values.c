@@ -751,7 +751,7 @@ int fsxfs_test_attribute_values_set_value_data(
 	 error );
 
 	result = libfsxfs_attribute_values_set_value_data(
-		  attribute_values,
+	          attribute_values,
 	          (uint8_t *) &value_data,
 	          16,
 	          &error );
@@ -1051,10 +1051,10 @@ int fsapfs_test_attribute_values_compare_name_with_utf8_string(
 	 &error );
 
 	result = libfsxfs_attribute_values_compare_name_with_utf8_string(
-		  attribute_values,
-		  NULL,
+	          attribute_values,
+	          NULL,
 	          13,
-		  &error );
+	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1125,9 +1125,9 @@ int fsxfs_test_attribute_values_get_utf8_name_size(
 	 &error );
 
 	result = libfsxfs_attribute_values_get_utf8_name_size(
-		  attribute_values,
-		  NULL,
-		  &error );
+	          attribute_values,
+	          NULL,
+	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1313,10 +1313,10 @@ int fsapfs_test_attribute_values_compare_name_with_utf16_string(
 	 &error );
 
 	result = libfsxfs_attribute_values_compare_name_with_utf16_string(
-		  attribute_values,
-		  NULL,
+	          attribute_values,
+	          NULL,
 	          13,
-		  &error );
+	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1387,9 +1387,9 @@ int fsxfs_test_attribute_values_get_utf16_name_size(
 	 &error );
 
 	result = libfsxfs_attribute_values_get_utf16_name_size(
-		  attribute_values,
-		  NULL,
-		  &error );
+	          attribute_values,
+	          NULL,
+	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
