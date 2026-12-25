@@ -887,10 +887,13 @@ int fsxfs_test_directory_read_from_block_directory(
 {
 	uint8_t image_data[ 2048 ];
 
+	uint8_t utf8_name[ 1 ]                      = { 'a' };
+	uint16_t utf16_name[ 1 ]                    = { 'b' };
+
 	libbfio_handle_t *file_io_handle            = NULL;
-	libcdata_array_t *entries_array             = NULL;
 	libcerror_error_t *error                    = NULL;
 	libfsxfs_block_tree_t *node_block_tree      = NULL;
+	libfsxfs_directory_t *directory             = NULL;
 	libfsxfs_directory_entry_t *directory_entry = NULL;
 	libfsxfs_extent_t *extent                   = NULL;
 	libfsxfs_inode_t *inode                     = NULL;
@@ -988,9 +991,8 @@ int fsxfs_test_directory_read_from_block_directory(
 	 result,
 	 1 );
 
-	result = libcdata_array_initialize(
-	          &entries_array,
-	          0,
+	result = libfsxfs_directory_initialize(
+	          &directory,
 	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
@@ -1003,7 +1005,7 @@ int fsxfs_test_directory_read_from_block_directory(
 	          file_io_handle,
 	          inode,
 	          node_block_tree,
-	          entries_array,
+	          directory,
 	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
@@ -1016,7 +1018,7 @@ int fsxfs_test_directory_read_from_block_directory(
 	 error );
 
 	result = libcdata_array_get_number_of_entries(
-	          entries_array,
+	          directory->entries_array,
 	          &number_of_entries,
 	          &error );
 
@@ -1061,7 +1063,7 @@ int fsxfs_test_directory_read_from_block_directory(
 	          file_io_handle,
 	          inode,
 	          node_block_tree,
-	          entries_array,
+	          directory,
 	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
@@ -1074,7 +1076,7 @@ int fsxfs_test_directory_read_from_block_directory(
 	 error );
 
 	result = libcdata_array_get_number_of_entries(
-	          entries_array,
+	          directory->entries_array,
 	          &number_of_entries,
 	          &error );
 
@@ -1089,7 +1091,7 @@ int fsxfs_test_directory_read_from_block_directory(
 	 1 );
 
 	result = libcdata_array_get_entry_by_index(
-	          entries_array,
+	          directory->entries_array,
 	          0,
 	          (intptr_t **) &directory_entry,
 	          &error );
@@ -1105,7 +1107,7 @@ int fsxfs_test_directory_read_from_block_directory(
 	 (uint64_t) 10 );
 
 	result = libcdata_array_empty(
-	          entries_array,
+	          directory->entries_array,
 	          (int (*)(intptr_t **, libcerror_error_t **)) &libfsxfs_directory_entry_free,
 	          &error );
 
@@ -1146,7 +1148,7 @@ int fsxfs_test_directory_read_from_block_directory(
 	          file_io_handle,
 	          inode,
 	          node_block_tree,
-	          entries_array,
+	          directory,
 	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
@@ -1159,7 +1161,7 @@ int fsxfs_test_directory_read_from_block_directory(
 	 error );
 
 	result = libcdata_array_get_number_of_entries(
-	          entries_array,
+	          directory->entries_array,
 	          &number_of_entries,
 	          &error );
 
@@ -1173,7 +1175,176 @@ int fsxfs_test_directory_read_from_block_directory(
 	 number_of_entries,
 	 2 );
 
-	/* Case 4: Invalid directory_block_size < block_size
+	/* Case 4: Name to look up in directory block 0 and in directory block 1
+	 */
+	directory->utf8_lookup_name   = utf8_name;
+	directory->lookup_name_length = 1;
+
+	result = libcdata_array_empty(
+	          directory->entries_array,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &libfsxfs_directory_entry_free,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsxfs_block_tree_free(
+	          &node_block_tree,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &libfsxfs_block_descriptor_free,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsxfs_block_tree_initialize(
+	          &node_block_tree,
+	          io_handle->volume_size,
+	          io_handle->directory_block_size,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsxfs_directory_read_from_block_directory(
+	          io_handle,
+	          file_io_handle,
+	          inode,
+	          node_block_tree,
+	          directory,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_array_get_number_of_entries(
+	          directory->entries_array,
+	          &number_of_entries,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "number_of_entries",
+	 number_of_entries,
+	 1 );
+
+	result = libcdata_array_get_entry_by_index(
+	          directory->entries_array,
+	          0,
+	          (intptr_t **) &directory_entry,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_EQUAL_UINT64(
+	 "directory_entry->inode_number",
+	 directory_entry->inode_number,
+	 (uint64_t) 10 );
+
+	directory->utf8_lookup_name  = NULL;
+	directory->utf16_lookup_name = utf16_name;
+
+	result = libcdata_array_empty(
+	          directory->entries_array,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &libfsxfs_directory_entry_free,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsxfs_block_tree_free(
+	          &node_block_tree,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &libfsxfs_block_descriptor_free,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsxfs_block_tree_initialize(
+	          &node_block_tree,
+	          io_handle->volume_size,
+	          io_handle->directory_block_size,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsxfs_directory_read_from_block_directory(
+	          io_handle,
+	          file_io_handle,
+	          inode,
+	          node_block_tree,
+	          directory,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_array_get_number_of_entries(
+	          directory->entries_array,
+	          &number_of_entries,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "number_of_entries",
+	 number_of_entries,
+	 1 );
+
+	result = libcdata_array_get_entry_by_index(
+	          directory->entries_array,
+	          0,
+	          (intptr_t **) &directory_entry,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_EQUAL_UINT64(
+	 "directory_entry->inode_number",
+	 directory_entry->inode_number,
+	 (uint64_t) 20 );
+
+	directory->utf16_lookup_name  = NULL;
+	directory->lookup_name_length = 0;
+
+	/* Case 5: Invalid directory_block_size < block_size
 	 */
 	io_handle->directory_block_size = 256;
 
@@ -1182,7 +1353,7 @@ int fsxfs_test_directory_read_from_block_directory(
 	          file_io_handle,
 	          inode,
 	          node_block_tree,
-	          entries_array,
+	          directory,
 	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
@@ -1197,7 +1368,7 @@ int fsxfs_test_directory_read_from_block_directory(
 	libcerror_error_free(
 	 &error );
 
-	/* Case 5: Overflowing physical_block_number and number_of_blocks
+	/* Case 6: Overflowing physical_block_number and number_of_blocks
 	 */
 	io_handle->directory_block_size                 = 1024;
 	io_handle->number_of_relative_block_number_bits = 30;
@@ -1209,7 +1380,7 @@ int fsxfs_test_directory_read_from_block_directory(
 	          file_io_handle,
 	          inode,
 	          node_block_tree,
-	          entries_array,
+	          directory,
 	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
@@ -1234,7 +1405,7 @@ int fsxfs_test_directory_read_from_block_directory(
 	          file_io_handle,
 	          inode,
 	          node_block_tree,
-	          entries_array,
+	          directory,
 	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
@@ -1263,9 +1434,8 @@ int fsxfs_test_directory_read_from_block_directory(
 	 result,
 	 0 );
 
-	result = libcdata_array_free(
-	          &entries_array,
-	          (int (*)(intptr_t **, libcerror_error_t **)) &libfsxfs_directory_entry_free,
+	result = libfsxfs_directory_free(
+	          &directory,
 	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
@@ -1315,11 +1485,10 @@ on_error:
 		 &file_io_handle,
 		 NULL );
 	}
-	if( entries_array != NULL )
+	if( directory != NULL )
 	{
-		libcdata_array_free(
-		 &entries_array,
-		 (int (*)(intptr_t **, libcerror_error_t **)) &libfsxfs_directory_entry_free,
+		libfsxfs_directory_free(
+		 &directory,
 		 NULL );
 	}
 	if( node_block_tree != NULL )

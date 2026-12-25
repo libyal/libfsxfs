@@ -1096,7 +1096,7 @@ int libfsxfs_directory_read_from_block_directory(
      libbfio_handle_t *file_io_handle,
      libfsxfs_inode_t *inode,
      libfsxfs_block_tree_t *node_block_tree,
-     libcdata_array_t *entries_array,
+     libfsxfs_directory_t *directory,
      libcerror_error_t **error )
 {
 	libfsxfs_block_directory_t *block_directory   = NULL;
@@ -1112,8 +1112,20 @@ int libfsxfs_directory_read_from_block_directory(
 	uint64_t number_of_blocks_per_directory_block = 0;
 	uint64_t relative_block_number                = 0;
 	int extent_index                              = 0;
+	int number_of_entries                         = 0;
 	int number_of_extents                         = 0;
 
+	if( directory == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid directory.",
+		 function );
+
+		return( -1 );
+	}
 	if( io_handle == NULL )
 	{
 		libcerror_error_set(
@@ -1353,12 +1365,16 @@ int libfsxfs_directory_read_from_block_directory(
 
 				goto on_error;
 			}
+			block_directory->utf8_lookup_name   = directory->utf8_lookup_name;
+			block_directory->utf16_lookup_name  = directory->utf16_lookup_name;
+			block_directory->lookup_name_length = directory->lookup_name_length;
+
 			if( libfsxfs_block_directory_read_file_io_handle(
 			     block_directory,
 			     io_handle,
 			     file_io_handle,
 			     block_offset,
-			     entries_array,
+			     directory->entries_array,
 			     error ) != 1 )
 			{
 				libcerror_error_set(
@@ -1383,6 +1399,28 @@ int libfsxfs_directory_read_from_block_directory(
 
 				goto on_error;
 			}
+			if( ( directory->utf8_lookup_name != NULL )
+			 || ( directory->utf16_lookup_name != NULL ) )
+			{
+				if( libcdata_array_get_number_of_entries(
+				     directory->entries_array,
+				     &number_of_entries,
+				     error ) != 1 )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+					 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+					 "%s: unable to retrieve number of entries.",
+					 function );
+
+					goto on_error;
+				}
+				if( number_of_entries > 0 )
+				{
+					return( 1 );
+				}
+			}
 			block_number += number_of_blocks_per_directory_block;
 			block_offset += io_handle->directory_block_size;
 			extent_size  -= io_handle->directory_block_size;
@@ -1398,7 +1436,7 @@ on_error:
 		 NULL );
 	}
 	libcdata_array_empty(
-	 entries_array,
+	 directory->entries_array,
 	 (int (*)(intptr_t **, libcerror_error_t **)) &libfsxfs_directory_entry_free,
 	 NULL );
 
@@ -1586,7 +1624,7 @@ int libfsxfs_directory_read_file_io_handle(
 			     file_io_handle,
 			     inode,
 			     node_block_tree,
-			     directory->entries_array,
+			     directory,
 			     error ) != 1 )
 			{
 				libcerror_error_set(
