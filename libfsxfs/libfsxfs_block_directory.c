@@ -35,6 +35,7 @@
 #include "libfsxfs_libcdata.h"
 #include "libfsxfs_libcerror.h"
 #include "libfsxfs_libcnotify.h"
+#include "libfsxfs_libuna.h"
 
 #include "fsxfs_block_directory.h"
 
@@ -211,6 +212,65 @@ int libfsxfs_block_directory_free(
 	return( result );
 }
 
+/* Checks if the name of a directory entry matches the name to look up
+ * Returns 1 if the name matches or if there is no name to look up, 0 if not or -1 on error
+ */
+int libfsxfs_block_directory_check_name(
+     libfsxfs_block_directory_t *block_directory,
+     const uint8_t *name,
+     size_t name_size,
+     libcerror_error_t **error )
+{
+	static char *function = "libfsxfs_block_directory_check_name";
+	int result            = LIBUNA_COMPARE_EQUAL;
+
+	if( block_directory == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid block directory.",
+		 function );
+
+		return( -1 );
+	}
+	if( block_directory->utf8_lookup_name != NULL )
+	{
+		result = libuna_utf8_string_compare_with_utf8_stream(
+		          block_directory->utf8_lookup_name,
+		          block_directory->lookup_name_length,
+		          name,
+		          name_size,
+		          error );
+	}
+	else if( block_directory->utf16_lookup_name != NULL )
+	{
+		result = libuna_utf16_string_compare_with_utf8_stream(
+		          block_directory->utf16_lookup_name,
+		          block_directory->lookup_name_length,
+		          name,
+		          name_size,
+		          error );
+	}
+	if( result == -1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GENERIC,
+		 "%s: unable to compare lookup name with directory entry name.",
+		 function );
+
+		return( -1 );
+	}
+	else if( result != LIBUNA_COMPARE_EQUAL )
+	{
+		return( 0 );
+	}
+	return( 1 );
+}
+
 /* Reads the block directory
  * Returns 1 if successful or -1 on error
  */
@@ -234,6 +294,7 @@ int libfsxfs_block_directory_read_data(
 	uint16_t free_tag                           = 0;
 	uint8_t name_size                           = 0;
 	int entry_index                             = 0;
+	int result                                  = 0;
 
 #if defined( HAVE_DEBUG_OUTPUT )
 	uint16_t value_16bit                        = 0;
@@ -551,8 +612,31 @@ int libfsxfs_block_directory_read_data(
 		}
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
-		if( ( name_size == 1 )
-		 && ( data[ data_offset ] == '.' ) )
+		result = libfsxfs_block_directory_check_name(
+		          block_directory,
+		          &( data[ data_offset ] ),
+		          (size_t) name_size,
+		          error );
+
+		if( result == -1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GENERIC,
+			 "%s: unable to check name of directory entry: %d.",
+			 function,
+			 directory_entry_index );
+
+			goto on_error;
+		}
+		else if( result == 0 )
+		{
+			/* Ignore directory entry that does not match the name to look up
+			 */
+		}
+		else if( ( name_size == 1 )
+		      && ( data[ data_offset ] == '.' ) )
 		{
 			/* Ignore self directory entry "."
 			 */
@@ -651,6 +735,12 @@ int libfsxfs_block_directory_read_data(
 				goto on_error;
 			}
 			directory_entry = NULL;
+
+			if( ( block_directory->utf8_lookup_name != NULL )
+			 || ( block_directory->utf16_lookup_name != NULL ) )
+			{
+				break;
+			}
 		}
 #if defined( HAVE_DEBUG_OUTPUT )
 		if( libcnotify_verbose != 0 )

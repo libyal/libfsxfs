@@ -44,6 +44,20 @@ struct libfsxfs_directory
 	/* Entries array
 	 */
 	libcdata_array_t *entries_array;
+
+	/* The UTF-8 encoded name to look up,
+	 * if set only the first matching directory entry is read from block directories
+	 */
+	const uint8_t *utf8_lookup_name;
+
+	/* The UTF-16 encoded name to look up,
+	 * if set only the first matching directory entry is read from block directories
+	 */
+	const uint16_t *utf16_lookup_name;
+
+	/* The length of the name to look up
+	 */
+	size_t lookup_name_length;
 };
 
 int libfsxfs_directory_initialize(
@@ -87,7 +101,7 @@ int libfsxfs_directory_read_from_block_directory(
      libbfio_handle_t *file_io_handle,
      libfsxfs_inode_t *inode,
      libfsxfs_block_tree_t *node_block_tree,
-     libcdata_array_t *entries_array,
+     libfsxfs_directory_t *directory,
      libcerror_error_t **error );
 
 int libfsxfs_directory_read_file_io_handle(
